@@ -1,0 +1,11 @@
+[tools]
+stylua = "latest"
+
+[tasks.format]
+run = "stylua metadata.lua hooks/ lib/"
+
+[tasks.lint]
+run = "stylua --check metadata.lua hooks/ lib/"
+
+[tasks.ci]
+depends = ["lint", "test"]

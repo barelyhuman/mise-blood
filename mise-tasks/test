@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+#MISE description="Install the latest Blood through this plugin and build a project with it"
+set -euo pipefail
+
+mise plugin link --force blood "$PWD"
+mise cache clear blood
+
+version=$(mise latest blood)
+mise install "blood@$version"
+
+export BLOOD_TOOLCHAIN_AUTO=0
+output=$(mise exec "blood@$version" -- blood --version)
+case "$output" in
+"blood $version "*) ;;
+*) echo "expected blood $version, got: $output"; exit 1 ;;
+esac
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mise exec "blood@$version" -- blood new "$work/hello"
+cd "$work/hello"
+mise exec "blood@$version" -- blood test
+mise exec "blood@$version" -- blood run
+echo "ok: blood $version"
